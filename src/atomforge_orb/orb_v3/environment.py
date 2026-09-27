@@ -4,13 +4,25 @@ from atomforge_core.env.factory import (
     environment_factory_from_callable,
 )
 
-requirements = ["orb-models>=0.6.2", "torch>=2.8.0, <3.0.0", "ase>=3.25.0,<4"]
+tested_requirements = (
+    "orb-models==0.7.0",
+    "torch>=2.8.0,<3.0.0",
+    "ase>=3.25.0,<4",
+)
+latest_requirements = ("orb-models>=0.7.0", "torch>=2.8.0", "ase>=3.25.0")
+environment_profiles = {
+    "tested": EnvironmentSpec(
+        name="orb-v3", python=">=3.12,<3.13", requirements=tested_requirements
+    ),
+    "latest": EnvironmentSpec(
+        name="orb-v3", python=">=3.12", requirements=latest_requirements
+    ),
+}
 
 OrbV3EnvironmentFactory = environment_factory_from_callable(
-    lambda spec: EnvironmentSpec(
-        name=spec.kind,
-        python=">=3.12",
-        requirements=requirements,
+    lambda spec: environment_profiles[spec.environment_profile],
+    DependencySummary(
+        possible_requirements=tested_requirements + latest_requirements,
+        possible_python=(">=3.12,<3.13", ">=3.12"),
     ),
-    DependencySummary(base_requirements=requirements, python=">=3.12"),
 )

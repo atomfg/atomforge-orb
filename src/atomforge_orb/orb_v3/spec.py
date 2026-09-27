@@ -25,28 +25,36 @@ valid_specs = {
     ("direct", "inf", "mpa"): "orb-v3-direct-inf-mpa",
     ("conservative", "20", "mpa"): "orb-v3-conservative-20-mpa",
     ("direct", "20", "mpa"): "orb-v3-direct-20-mpa",
+}
 
-    }
 
 class OrbV3(ModelSpec):
+    environment_profile: Literal["tested", "latest"] = "tested"
     kind: Literal["orb-v3"] = model_kind
-    force_mode: Literal['direct', 'conservative'] = Field(default="conservative", description="Whether to use the direct or conservative force model")
-    training_data: Literal['omat', 'mpa', 'omol'] = Field(default="omat", description="Dataset used for training")
-    cutoff: Literal['inf', '20'] | None = Field(default="inf", description="Effective cutoff to use")
+    force_mode: Literal["direct", "conservative"] = Field(
+        default="conservative",
+        description="Whether to use the direct or conservative force model",
+    )
+    training_data: Literal["omat", "mpa", "omol"] = Field(
+        default="omat", description="Dataset used for training"
+    )
+    cutoff: Literal["inf", "20"] | None = Field(
+        default="inf", description="Effective cutoff to use"
+    )
 
     @model_validator(mode="after")
     def check_valid_spec(self):
         if (self.force_mode, self.cutoff, self.training_data) not in valid_specs:
-            raise ValueError(f"Invalid combination of force_mode, cutoff, and training_data: {(self.force_mode, self.cutoff, self.training_data)}")
+            raise ValueError(
+                f"Invalid combination of force_mode, cutoff, and training_data: {(self.force_mode, self.cutoff, self.training_data)}"
+            )
 
         if self.training_data == "omol" and self.cutoff in ["20", "inf"]:
-            warn(f"OMOL models do not have a real cutoff, but the cutoff parameter is set to {self.cutoff}. This parameter will be ignored.")
+            warn(
+                f"OMOL models do not have a real cutoff, but the cutoff parameter is set to {self.cutoff}. This parameter will be ignored."
+            )
 
         return self
-    
+
     def get_key(self) -> str:
         return valid_specs[(self.force_mode, self.cutoff, self.training_data)]
-
-
-
-

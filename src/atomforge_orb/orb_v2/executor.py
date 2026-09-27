@@ -7,6 +7,7 @@ from atomforge_core.structure import StructureData
 from atomforge_orb.orb_v2.spec import OrbV2
 from atomforge_orb.resource_resolution import _get_precision, _get_device
 
+
 class OrbExecutor(ModelExecutor[OrbV2]):
     def __init__(self, spec: OrbV2, resolved_resources: ResolvedResources) -> None:
         super().__init__(spec, resolved_resources)
@@ -22,6 +23,7 @@ class OrbExecutor(ModelExecutor[OrbV2]):
 
     def _convert_to_graph(self, structure: StructureData):
         from ase.atoms import Atoms
+
         atoms = Atoms(**structure.to_ase_dict())
         graph = self.atoms_adapter.from_ase_atoms(atoms)
         return graph
@@ -32,32 +34,36 @@ class OrbExecutor(ModelExecutor[OrbV2]):
 
         forces = result["forces"]
         return forces.detach().cpu().numpy().tolist()
-    
+
     def _extract_stress(self, result, properties: frozenset[Property]):
         import numpy as np
 
         if Property.STRESS not in properties:
             return None
-        
+
         stress = result["stress"].detach().cpu().numpy().squeeze()
 
         # Convert from Voigt to 3x3 matrix
-        stress_matrix = np.array([
-            [stress[0], stress[5], stress[4]],
-            [stress[5], stress[1], stress[3]],
-            [stress[4], stress[3], stress[2]]
-        ])
+        stress_matrix = np.array(
+            [
+                [stress[0], stress[5], stress[4]],
+                [stress[5], stress[1], stress[3]],
+                [stress[4], stress[3], stress[2]],
+            ]
+        )
 
         return stress_matrix.tolist()
-    
+
     def _extract_energy(self, result, properties: frozenset[Property]):
         if Property.ENERGY not in properties:
             return None
-        
+
         energy = float(result["energy"].item())
         return energy
 
-    def compute(self, structure: StructureData, properties: frozenset[Property]) -> ModelResult:
+    def compute(
+        self, structure: StructureData, properties: frozenset[Property]
+    ) -> ModelResult:
 
         graph = self._convert_to_graph(structure)
         result = self.orbff(graph)
@@ -70,9 +76,10 @@ class OrbExecutor(ModelExecutor[OrbV2]):
             energy=energy,
             forces=forces,
             stress=stress,
-        )    
-if __name__ == "__main__":
+        )
 
+
+if __name__ == "__main__":
     from atomforge_core.property import Property
     from atomforge_core.resources.resource_models import ResolvedResources
     from rich import print
@@ -84,13 +91,13 @@ if __name__ == "__main__":
         pbc=[True, True, True],
     )
 
-    resolved_resources = ResolvedResources(
-        accelerator="cpu",
-        precision="f32"
-    )
+    resolved_resources = ResolvedResources(accelerator="cpu", precision="f32")
 
     spec = OrbV2()
     executor = OrbExecutor(spec, resolved_resources)
 
-    result = executor.compute(structure, properties=frozenset([Property.ENERGY, Property.FORCES, Property.STRESS]))
+    result = executor.compute(
+        structure,
+        properties=frozenset([Property.ENERGY, Property.FORCES, Property.STRESS]),
+    )
     print(result)

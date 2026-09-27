@@ -4,7 +4,9 @@ from atomforge_core.resources.resource_caps import ResourceCapabilities
 
 model_kind = "orb-v2"
 
-OrbV2SupportedProperties = frozenset({Property.ENERGY, Property.FORCES, Property.STRESS})
+OrbV2SupportedProperties = frozenset(
+    {Property.ENERGY, Property.FORCES, Property.STRESS}
+)
 
 OrbV2ResourceCapabilities = ResourceCapabilities(
     accelerator=["cpu", "gpu"],

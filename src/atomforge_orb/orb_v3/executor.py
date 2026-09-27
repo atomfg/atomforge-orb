@@ -20,7 +20,7 @@ class OrbExecutor(ModelExecutor[OrbV3]):
 
         self.orbff = orbff
         self.atoms_adapter = atoms_adapter
-        self._direct = spec.force_mode == "direct"        
+        self._direct = spec.force_mode == "direct"
         self._spin_charge = spec.training_data == "omol"
 
     def _convert_to_graph(self, structure: StructureData):
@@ -29,12 +29,17 @@ class OrbExecutor(ModelExecutor[OrbV3]):
         atoms = Atoms(**structure.to_ase_dict())
 
         if self._spin_charge:
-            atoms.info['spin'] = structure.spin_multiplicity if structure.spin_multiplicity is not None else 1
-            atoms.info['charge'] = structure.charge if structure.charge is not None else 0
+            atoms.info["spin"] = (
+                structure.spin_multiplicity
+                if structure.spin_multiplicity is not None
+                else 1
+            )
+            atoms.info["charge"] = (
+                structure.charge if structure.charge is not None else 0
+            )
 
         graph = self.atoms_adapter.from_ase_atoms(atoms)
         return graph
-    
 
     def _extract_stress(self, result, properties: frozenset[Property]):
         import numpy as np
@@ -44,15 +49,17 @@ class OrbExecutor(ModelExecutor[OrbV3]):
 
         if not self._direct:
             stress = result["grad_stress"].detach().cpu().numpy().squeeze()
-        elif self._direct:        
+        elif self._direct:
             stress = result["stress"].detach().cpu().numpy().squeeze()
 
         # Convert from Voigt to 3x3 matrix
-        stress_matrix = np.array([
-            [stress[0], stress[5], stress[4]],
-            [stress[5], stress[1], stress[3]],
-            [stress[4], stress[3], stress[2]]
-        ])
+        stress_matrix = np.array(
+            [
+                [stress[0], stress[5], stress[4]],
+                [stress[5], stress[1], stress[3]],
+                [stress[4], stress[3], stress[2]],
+            ]
+        )
 
         return stress_matrix.tolist()
 
@@ -66,17 +73,17 @@ class OrbExecutor(ModelExecutor[OrbV3]):
             forces = result["forces"]
 
         return forces.detach().cpu().numpy().tolist()
-    
 
     def _extract_energy(self, result, properties: frozenset[Property]):
         if Property.ENERGY not in properties:
             return None
-        
+
         energy = float(result["energy"].item())
         return energy
 
-
-    def compute(self, structure: StructureData, properties: frozenset[Property]) -> ModelResult:
+    def compute(
+        self, structure: StructureData, properties: frozenset[Property]
+    ) -> ModelResult:
 
         graph = self._convert_to_graph(structure)
         result = self.orbff(graph)
@@ -93,7 +100,6 @@ class OrbExecutor(ModelExecutor[OrbV3]):
 
 
 if __name__ == "__main__":
-
     from atomforge_core.property import Property
     from atomforge_core.resources.resource_models import ResolvedResources
     from rich import print
@@ -104,16 +110,15 @@ if __name__ == "__main__":
         cell=[[10, 0, 0], [0, 10, 0], [0, 0, 10]],
         pbc=[True, True, True],
         spin_multiplicity=1,
-        charge=10
+        charge=10,
     )
 
-    resolved_resources = ResolvedResources(
-        accelerator="cpu",
-        precision="f32"
-    )
+    resolved_resources = ResolvedResources(accelerator="cpu", precision="f32")
 
     spec = OrbV3(training_data="omol", force_mode="direct", cutoff=None)
     executor = OrbExecutor(spec, resolved_resources)
 
-    result = executor.compute(structure, properties=frozenset([Property.ENERGY, Property.FORCES]))
+    result = executor.compute(
+        structure, properties=frozenset([Property.ENERGY, Property.FORCES])
+    )
     print(result)

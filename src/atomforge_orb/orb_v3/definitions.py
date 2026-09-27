@@ -4,11 +4,12 @@ from atomforge_core.resources.resource_caps import ResourceCapabilities
 
 model_kind = "orb-v3"
 
-OrbV3SupportedProperties = frozenset({Property.ENERGY, Property.FORCES, Property.STRESS})
+OrbV3SupportedProperties = frozenset(
+    {Property.ENERGY, Property.FORCES, Property.STRESS}
+)
 
 OrbV3ResourceCapabilities = ResourceCapabilities(
-    accelerator=["cpu", "gpu"],
-    precision=["f32", "f64"]
+    accelerator=["cpu", "gpu"], precision=["f32", "f64"]
 )
 
 OrbV3Metadata = ModelMetadata(

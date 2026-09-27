@@ -1,5 +1,6 @@
 from atomforge_core.resources.resource_models import ResolvedResources
 
+
 def _get_device(resolved_resources: ResolvedResources):
     if resolved_resources.accelerator == "gpu":
         return "cuda"
@@ -7,6 +8,7 @@ def _get_device(resolved_resources: ResolvedResources):
         return "mps"
     else:
         return "cpu"
+
 
 def _get_precision(resolved_resources: ResolvedResources):
     if resolved_resources.precision == "f64":

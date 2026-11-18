@@ -1,35 +1,24 @@
 from pathlib import Path
-import sys
 
 from atomforge_core.resources.resource_models import ExecutionResources
 from atomforge_testing import (
-    ModelEnvironmentContract,
-    ModelEnvironmentResolutionContract,
     ModelManifestCase,
-    ModelManifestContract,
-    ModelRegistryContract,
-    ModelManifestSymbolContract,
-    ModelSpecContract,
-    ModelSinglePointRuntimeContract,
+    ModelPluginContract,
 )
 
 
-PLUGIN_SRC = Path(__file__).resolve().parents[1] / "src"
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
 
-if str(PLUGIN_SRC) not in sys.path:
-    sys.path.insert(0, str(PLUGIN_SRC))
-
-from atomforge_orb.orb_v2.manifest import orb_v2_manifest  # noqa: E402
-from atomforge_orb.orb_v2.environment import (  # noqa: E402
+from atomforge_orb.orb_v2.manifest import orb_v2_manifest
+from atomforge_orb.orb_v2.environment import (
     OrbV2EnvironmentFactory,
 )
-from atomforge_orb.orb_v2.spec import OrbV2  # noqa: E402
-from atomforge_orb.orb_v3.manifest import orb_v3_manifest  # noqa: E402
-from atomforge_orb.orb_v3.environment import (  # noqa: E402
+from atomforge_orb.orb_v2.spec import OrbV2
+from atomforge_orb.orb_v3.manifest import orb_v3_manifest
+from atomforge_orb.orb_v3.environment import (
     OrbV3EnvironmentFactory,
 )
-from atomforge_orb.orb_v3.spec import OrbV3  # noqa: E402
+from atomforge_orb.orb_v3.spec import OrbV3
 
 RUNTIME_RESOURCES = ExecutionResources(accelerator="cpu", precision="f32")
 
@@ -46,15 +35,7 @@ def orb_v3_spec_factory(model_cls):
     )
 
 
-class TestOrbV2Manifest(
-    ModelManifestContract,
-    ModelManifestSymbolContract,
-    ModelSpecContract,
-    ModelRegistryContract,
-    ModelEnvironmentContract,
-    ModelEnvironmentResolutionContract,
-    ModelSinglePointRuntimeContract,
-):
+class TestOrbV2Manifest(ModelPluginContract):
     manifest_case = ModelManifestCase(
         manifest=orb_v2_manifest,
         entry_point_name="orb_v2",
@@ -66,15 +47,7 @@ class TestOrbV2Manifest(
     )
 
 
-class TestOrbV3Manifest(
-    ModelManifestContract,
-    ModelManifestSymbolContract,
-    ModelSpecContract,
-    ModelRegistryContract,
-    ModelEnvironmentContract,
-    ModelEnvironmentResolutionContract,
-    ModelSinglePointRuntimeContract,
-):
+class TestOrbV3Manifest(ModelPluginContract):
     manifest_case = ModelManifestCase(
         manifest=orb_v3_manifest,
         entry_point_name="orb_v3",

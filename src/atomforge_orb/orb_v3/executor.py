@@ -5,7 +5,11 @@ from atomforge_core.resources.resource_models import ResolvedResources
 from atomforge_core.structure import StructureData
 
 from atomforge_orb.orb_v3.spec import OrbV3
-from atomforge_orb.resource_resolution import _get_device, _get_precision
+from atomforge_orb.resource_resolution import (
+    _default_dtype,
+    _get_device,
+    _get_precision,
+)
 
 
 class OrbExecutor(ModelExecutor[OrbV3]):
@@ -17,6 +21,10 @@ class OrbExecutor(ModelExecutor[OrbV3]):
         precision = _get_precision(resolved_resources)
         _model_func = ORB_PRETRAINED_MODELS[spec.get_key()]
         orbff, atoms_adapter = _model_func(device=device, precision=precision)
+        import torch
+
+        # Loading set torch's process-wide default dtype for this precision.
+        self._dtype = torch.get_default_dtype()
 
         self.orbff = orbff
         self.atoms_adapter = atoms_adapter
@@ -85,8 +93,9 @@ class OrbExecutor(ModelExecutor[OrbV3]):
         self, structure: StructureData, properties: frozenset[Property]
     ) -> ModelResult:
 
-        graph = self._convert_to_graph(structure)
-        result = self.orbff(graph)
+        with _default_dtype(self._dtype):
+            graph = self._convert_to_graph(structure)
+            result = self.orbff(graph)
 
         forces = self._extract_forces(result, properties)
         stress = self._extract_stress(result, properties)

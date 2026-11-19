@@ -14,8 +14,10 @@ environment_profiles = {
     "tested": EnvironmentSpec(
         name="orb-v2", python=">=3.12,<3.13", requirements=tested_requirements
     ),
+    # Below 3.13: orb-models (0.7.0) pins dm-tree==0.1.8, which has wheels
+    # only up to CPython 3.12 and needs CMake to build from source.
     "latest": EnvironmentSpec(
-        name="orb-v2", python=">=3.12", requirements=latest_requirements
+        name="orb-v2", python=">=3.12,<3.13", requirements=latest_requirements
     ),
 }
 
@@ -23,6 +25,6 @@ OrbV2EnvironmentFactory = environment_factory_from_callable(
     lambda spec: environment_profiles[spec.environment_profile],
     DependencySummary(
         possible_requirements=tested_requirements + latest_requirements,
-        possible_python=(">=3.12,<3.13", ">=3.12"),
+        possible_python=(">=3.12,<3.13",),
     ),
 )

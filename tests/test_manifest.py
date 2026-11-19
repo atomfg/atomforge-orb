@@ -67,7 +67,7 @@ def test_orb_v2_tested_profile_is_bounded_to_python_312():
     assert "torch>=2.8.0,<3.0.0" in env.requirements
 
 
-def test_orb_v3_latest_profile_is_open_ended_and_deterministic():
+def test_orb_v3_latest_profile_is_capped_below_python_313_and_deterministic():
     spec = OrbV3(environment_profile="latest")
     factory = OrbV3EnvironmentFactory()
 
@@ -75,7 +75,7 @@ def test_orb_v3_latest_profile_is_open_ended_and_deterministic():
     second = factory(spec)
 
     assert first == second
-    assert first.python == ">=3.12"
+    assert first.python == "<3.13,>=3.12"
     assert "orb-models>=0.7.0" in first.requirements
     assert "torch>=2.8.0" in first.requirements
     assert "ase>=3.25.0" in first.requirements
@@ -88,3 +88,9 @@ def test_orb_profiles_produce_distinct_environment_specs():
     latest = factory(OrbV2(environment_profile="latest"))
 
     assert tested.hash() != latest.hash()
+
+
+def test_orb_v2_latest_profile_is_capped_below_python_313():
+    env = OrbV2EnvironmentFactory()(OrbV2(environment_profile="latest"))
+
+    assert env.python == "<3.13,>=3.12"

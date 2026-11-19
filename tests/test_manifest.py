@@ -3,6 +3,7 @@ from pathlib import Path
 from atomforge_core.resources.resource_models import ExecutionResources
 from atomforge_testing import (
     ModelManifestCase,
+    ModelPhysics,
     ModelPluginContract,
 )
 
@@ -44,6 +45,9 @@ class TestOrbV2Manifest(ModelPluginContract):
         expected_entry_point_target=("atomforge_orb.orb_v2.manifest:orb_v2_manifest"),
         model_spec_factory=orb_v2_spec_factory,
         runtime_exec_resources=RUNTIME_RESOURCES,
+        # orb v2 predicts forces directly, and learns rotational symmetry
+        # from data rather than by construction.
+        physics=ModelPhysics(conservative_forces=False, rotation_invariant=False),
     )
 
 
@@ -56,6 +60,9 @@ class TestOrbV3Manifest(ModelPluginContract):
         expected_entry_point_target=("atomforge_orb.orb_v3.manifest:orb_v3_manifest"),
         model_spec_factory=orb_v3_spec_factory,
         runtime_exec_resources=RUNTIME_RESOURCES,
+        # Conservative mode, but rotational symmetry is learned from data
+        # rather than built in.
+        physics=ModelPhysics(rotation_invariant=False),
     )
 
 

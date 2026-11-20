@@ -69,9 +69,11 @@ class OrbExecutor(ModelExecutor[OrbV3]):
             ]
         )
 
-        return stress_matrix.tolist()
+        return stress_matrix.astype(np.float64)
 
     def _extract_forces(self, result, properties: frozenset[Property]):
+        import numpy as np
+
         if Property.FORCES not in properties:
             return None
 
@@ -80,7 +82,9 @@ class OrbExecutor(ModelExecutor[OrbV3]):
         elif self._direct:
             forces = result["forces"]
 
-        return forces.detach().cpu().numpy().tolist()
+        # ModelResult holds float64 arrays whatever dtype the model ran in;
+        # astype copies, so the result does not share memory with torch.
+        return forces.detach().cpu().numpy().astype(np.float64)
 
     def _extract_energy(self, result, properties: frozenset[Property]):
         if Property.ENERGY not in properties:

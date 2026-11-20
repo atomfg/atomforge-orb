@@ -37,11 +37,15 @@ class OrbExecutor(ModelExecutor[OrbV2]):
         return graph
 
     def _extract_forces(self, result, properties: frozenset[Property]):
+        import numpy as np
+
         if Property.FORCES not in properties:
             return None
 
         forces = result["forces"]
-        return forces.detach().cpu().numpy().tolist()
+        # ModelResult holds float64 arrays whatever dtype the model ran in;
+        # astype copies, so the result does not share memory with torch.
+        return forces.detach().cpu().numpy().astype(np.float64)
 
     def _extract_stress(self, result, properties: frozenset[Property]):
         import numpy as np
@@ -60,7 +64,7 @@ class OrbExecutor(ModelExecutor[OrbV2]):
             ]
         )
 
-        return stress_matrix.tolist()
+        return stress_matrix.astype(np.float64)
 
     def _extract_energy(self, result, properties: frozenset[Property]):
         if Property.ENERGY not in properties:

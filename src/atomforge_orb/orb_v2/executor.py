@@ -6,7 +6,7 @@ from atomforge_core.structure import StructureData
 
 from atomforge_orb.orb_v2.spec import OrbV2
 from atomforge_orb.resource_resolution import (
-    _default_dtype,
+    _torch_state,
     _get_device,
     _get_precision,
 )
@@ -18,13 +18,15 @@ class OrbExecutor(ModelExecutor[OrbV2]):
         from orb_models.forcefield.pretrained import ORB_PRETRAINED_MODELS
 
         device = _get_device(resolved_resources)
-        precision = _get_precision(resolved_resources)
+        precision = _get_precision(resolved_resources, spec.matmul_precision)
         _model_func = ORB_PRETRAINED_MODELS[spec.get_key()]
         orbff, atoms_adapter = _model_func(device=device, precision=precision)
         import torch
 
-        # Loading set torch's process-wide default dtype for this precision.
+        # Loading set torch's process-wide default dtype and float32 matmul
+        # precision for this session; compute() sets them again each call.
         self._dtype = torch.get_default_dtype()
+        self._matmul_precision = torch.get_float32_matmul_precision()
 
         self.orbff = orbff
         self.atoms_adapter = atoms_adapter
@@ -77,7 +79,7 @@ class OrbExecutor(ModelExecutor[OrbV2]):
         self, structure: StructureData, properties: frozenset[Property]
     ) -> ModelResult:
 
-        with _default_dtype(self._dtype):
+        with _torch_state(self._dtype, self._matmul_precision):
             graph = self._convert_to_graph(structure)
             # predict() adds the per-element reference energies to the
             # energy head; the forward pass alone does not.

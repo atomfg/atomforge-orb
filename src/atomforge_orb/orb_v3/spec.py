@@ -41,6 +41,14 @@ class OrbV3(ModelSpec):
     cutoff: Literal["inf", "20"] | None = Field(
         default="inf", description="Effective cutoff to use"
     )
+    matmul_precision: Literal["highest", "high"] = Field(
+        default="highest",
+        description=(
+            "Float32 matrix multiplication on CUDA: 'highest' is strict float32, "
+            "'high' allows TF32, which is faster and less precise. It applies "
+            "only to f32 on cuda and has no effect otherwise."
+        ),
+    )
 
     @model_validator(mode="after")
     def check_valid_spec(self):

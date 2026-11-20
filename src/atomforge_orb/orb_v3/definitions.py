@@ -9,7 +9,8 @@ OrbV3SupportedProperties = frozenset(
 )
 
 OrbV3ResourceCapabilities = ResourceCapabilities(
-    accelerator=["cpu", "gpu"], precision=["f32", "f64"]
+    accelerator=["cpu", "cuda"],
+    precision={"cpu": ["f32", "f64"], "cuda": ["f32", "f64"]},
 )
 
 OrbV3Metadata = ModelMetadata(

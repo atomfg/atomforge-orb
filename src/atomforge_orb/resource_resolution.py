@@ -4,7 +4,7 @@ from atomforge_core.resources.resource_models import ResolvedResources
 
 
 def _get_device(resolved_resources: ResolvedResources):
-    if resolved_resources.accelerator == "gpu":
+    if resolved_resources.accelerator == "cuda":
         return "cuda"
     elif resolved_resources.accelerator == "mps":
         return "mps"

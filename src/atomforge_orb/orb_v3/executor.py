@@ -99,7 +99,9 @@ class OrbExecutor(ModelExecutor[OrbV3]):
 
         with _default_dtype(self._dtype):
             graph = self._convert_to_graph(structure)
-            result = self.orbff(graph)
+            # predict() adds the per-element reference energies to the
+            # energy head; the forward pass alone does not.
+            result = self.orbff.predict(graph)
 
         forces = self._extract_forces(result, properties)
         stress = self._extract_stress(result, properties)

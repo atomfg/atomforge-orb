@@ -10,4 +10,5 @@ orb_v2_manifest = ModelManifest(
     resource_capabilities="atomforge_orb.orb_v2.definitions:OrbV2ResourceCapabilities",
     distribution=["atomforge_orb"],
     probe="atomforge_runtime.probes.torch_probe:torch_probe",
+    variant_info="atomforge_orb.orb_v2.definitions:orb_v2_variant_info",
 )

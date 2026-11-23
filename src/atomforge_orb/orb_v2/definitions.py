@@ -1,4 +1,4 @@
-from atomforge_core.model.metadata import ModelMetadata, Reference
+from atomforge_core.model.metadata import ModelMetadata, Reference, VariantInfo
 from atomforge_core.property import Property
 from atomforge_core.resources.resource_caps import ResourceCapabilities
 
@@ -35,3 +35,32 @@ OrbV2Metadata = ModelMetadata(
         ),
     ),
 )
+
+
+_BUCKET = (
+    "https://orbitalmaterials-public-models.s3.us-west-1.amazonaws.com/forcefields"
+)
+
+# The URLs orb-models 0.7.0 downloads the checkpoints from, with their release
+# date as the revision.
+_CHECKPOINTS = {
+    "orb-v2": f"{_BUCKET}/orb-v2-20241011.ckpt",
+    "orb-d3-v2": f"{_BUCKET}/orb-d3-v2-20241011.ckpt",
+    "orb-d3-sm-v2": f"{_BUCKET}/orb-d3-sm-v2-20241011.ckpt",
+    "orb-d3-xs-v2": f"{_BUCKET}/orb-d3-xs-v2-20241011.ckpt",
+    "orb-mptraj-only-v2": f"{_BUCKET}/orb-mptraj-only-v2-20241014.ckpt",
+}
+
+
+def orb_v2_variant_info(spec) -> VariantInfo:
+    key = spec.get_key()
+    size = {"sm": "Small model", "xs": "Extra-small model"}.get(spec.extra, "Model")
+    dispersion = "with D3 dispersion" if spec.d3 else "without dispersion"
+    return VariantInfo(
+        description=f"{size} {dispersion}.",
+        training_data=("MPtrj",)
+        if spec.extra == "mptraj_only"
+        else ("MPtrj", "Alexandria"),
+        level_of_theory="PBE/PBE+U",
+        checkpoint=_CHECKPOINTS[key],
+    )

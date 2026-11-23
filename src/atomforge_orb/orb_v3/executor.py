@@ -20,7 +20,16 @@ class OrbExecutor(ModelExecutor[OrbV3]):
         device = _get_device(resolved_resources)
         precision = _get_precision(resolved_resources, spec.matmul_precision)
         _model_func = ORB_PRETRAINED_MODELS[spec.get_key()]
-        orbff, atoms_adapter = _model_func(device=device, precision=precision)
+        if spec.weights is None:
+            orbff, atoms_adapter = _model_func(device=device, precision=precision)
+        else:
+            # A state dict for the architecture the variant fields select;
+            # atomforge has checked its hash.
+            orbff, atoms_adapter = _model_func(
+                weights_path=str(spec.weights.path),
+                device=device,
+                precision=precision,
+            )
         import torch
 
         # Loading set torch's process-wide default dtype and float32 matmul

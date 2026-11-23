@@ -31,7 +31,9 @@ def test_orb_precision(accelerator, precision, matmul_precision, expected):
     )
 
 
-@pytest.mark.parametrize(("accelerator", "expected"), [("cpu", "cpu"), ("cuda", "cuda")])
+@pytest.mark.parametrize(
+    ("accelerator", "expected"), [("cpu", "cpu"), ("cuda", "cuda")]
+)
 def test_orb_device(accelerator, expected):
     assert _get_device(resolved(accelerator, "f32")) == expected
 

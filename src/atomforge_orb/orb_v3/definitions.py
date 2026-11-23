@@ -1,4 +1,4 @@
-from atomforge_core.model.metadata import ModelMetadata, Reference
+from atomforge_core.model.metadata import ModelMetadata, Reference, VariantInfo
 from atomforge_core.property import Property
 from atomforge_core.resources.resource_caps import ResourceCapabilities
 
@@ -35,3 +35,39 @@ OrbV3Metadata = ModelMetadata(
         ),
     ),
 )
+
+
+_BUCKET = (
+    "https://orbitalmaterials-public-models.s3.us-west-1.amazonaws.com/forcefields"
+)
+
+_TRAINING = {
+    "omat": (("OMat24",), "PBE/PBE+U"),
+    "mpa": (("MPtrj", "Alexandria"), "PBE/PBE+U"),
+    "omol": (("OMol25",), "wB97M-V/def2-TZVPD"),
+}
+
+
+def checkpoint_url(key: str) -> str:
+    """The URL orb-models 0.7.0 downloads a pretrained checkpoint from, with
+    its release date as the revision."""
+    if key.endswith("-omol"):
+        return f"{_BUCKET}/{key}-20250820.ckpt"
+    return f"{_BUCKET}/orb-v3/{key}-20250404.ckpt"
+
+
+def orb_v3_variant_info(spec) -> VariantInfo:
+    training_data, level_of_theory = _TRAINING[spec.training_data]
+    cutoff = (
+        "no cutoff"
+        if spec.cutoff is None
+        else "unlimited neighbours"
+        if spec.cutoff == "inf"
+        else "at most 20 neighbours"
+    )
+    return VariantInfo(
+        description=f"{spec.force_mode.capitalize()} forces, {cutoff}.",
+        training_data=training_data,
+        level_of_theory=level_of_theory,
+        checkpoint=checkpoint_url(spec.get_key()),
+    )

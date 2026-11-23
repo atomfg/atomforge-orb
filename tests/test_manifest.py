@@ -1,5 +1,9 @@
+import os
 from pathlib import Path
+import shutil
+import urllib.request
 
+from atomforge_core.model.weights import LocalWeights
 from atomforge_core.resources.resource_models import ExecutionResources
 from atomforge_testing import (
     ModelManifestCase,
@@ -19,6 +23,7 @@ from atomforge_orb.orb_v3.manifest import orb_v3_manifest
 from atomforge_orb.orb_v3.environment import (
     OrbV3EnvironmentFactory,
 )
+from atomforge_orb.orb_v3.definitions import checkpoint_url
 from atomforge_orb.orb_v3.spec import OrbV3
 
 RUNTIME_RESOURCES = ExecutionResources(accelerator="cpu", precision="f32")
@@ -34,6 +39,31 @@ def orb_v3_spec_factory(model_cls):
         training_data="omat",
         cutoff="inf",
     )
+
+
+CHECKPOINT_CACHE = (
+    Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+    / "atomforge-orb-tests"
+)
+
+
+def _download(url: str) -> Path:
+    target = CHECKPOINT_CACHE / url.rsplit("/", 1)[-1]
+    if not target.is_file():
+        CHECKPOINT_CACHE.mkdir(parents=True, exist_ok=True)
+        partial = target.with_suffix(".partial")
+        urllib.request.urlretrieve(url, partial)
+        partial.rename(target)
+    return target
+
+
+def orb_v3_local_weights(spec, directory: Path) -> LocalWeights:
+    """The variant's own pretrained checkpoint, as a local file: what
+    fine-tuning with orb-models writes, without the fine-tuning."""
+    source = _download(checkpoint_url(spec.get_key()))
+    target = directory / source.name
+    shutil.copyfile(source, target)
+    return LocalWeights(target)
 
 
 class TestOrbV2Manifest(ModelPluginContract):
@@ -63,6 +93,7 @@ class TestOrbV3Manifest(ModelPluginContract):
         # Conservative mode, but rotational symmetry is learned from data
         # rather than built in.
         physics=ModelPhysics(rotation_invariant=False),
+        local_weights_factory=orb_v3_local_weights,
     )
 
 
@@ -101,3 +132,29 @@ def test_orb_v2_latest_profile_is_capped_below_python_313():
     env = OrbV2EnvironmentFactory()(OrbV2(environment_profile="latest"))
 
     assert env.python == "<3.13,>=3.12"
+
+
+def test_orb_v2_variants_load_orb_models_keys():
+    # get_key() once returned names orb-models does not have for the sm, xs
+    # and mptraj-only checkpoints (orb-d3-v2-sm, ...), which failed on load.
+    assert {spec.get_key() for spec in OrbV2.variants()} == {
+        "orb-v2",
+        "orb-d3-v2",
+        "orb-d3-sm-v2",
+        "orb-d3-xs-v2",
+        "orb-mptraj-only-v2",
+    }
+
+
+def test_orb_v3_has_one_variant_per_checkpoint():
+    keys = [spec.get_key() for spec in OrbV3.variants()]
+
+    assert len(keys) == len(set(keys)) == 10
+
+
+def test_orb_v3_omol_ignores_the_cutoff():
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert OrbV3(training_data="omol").cutoff is None

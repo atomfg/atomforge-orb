@@ -1,22 +1,33 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from atomforge_core.model.spec import ModelSpec
+from pydantic import Field, model_validator
+
+from atomforge_core.model.spec import ModelSpec, Setting, Variant
 
 from atomforge_orb.orb_v2.definitions import model_kind
-from pydantic import Field, model_validator
+
+# orb-models' pretrained keys, and the variant names atomforge gives them, by
+# (d3, extra).
+_KEYS = {
+    (False, None): ("orb-v2", "base"),
+    (True, None): ("orb-d3-v2", "d3"),
+    (True, "sm"): ("orb-d3-sm-v2", "d3-sm"),
+    (True, "xs"): ("orb-d3-xs-v2", "d3-xs"),
+    (False, "mptraj_only"): ("orb-mptraj-only-v2", "mptraj-only"),
+}
 
 
 class OrbV2(ModelSpec):
     environment_profile: Literal["tested", "latest"] = "tested"
     kind: Literal["orb-v2"] = model_kind
-    d3: bool = Field(
+    d3: Annotated[bool, Variant] = Field(
         default=False, description="Whether D3 corrections are included in the model."
     )
-    extra: Literal["sm", "xs", "mptraj_only"] | None = Field(
+    extra: Annotated[Literal["sm", "xs", "mptraj_only"] | None, Variant] = Field(
         default=None,
         description="Extra specifier to choose between 'sm', 'xs' and 'mptraj_only' variants",
     )
-    matmul_precision: Literal["highest", "high"] = Field(
+    matmul_precision: Annotated[Literal["highest", "high"], Setting] = Field(
         default="highest",
         description=(
             "Float32 matrix multiplication on CUDA: 'highest' is strict float32, "
@@ -37,19 +48,9 @@ class OrbV2(ModelSpec):
             )
         return self
 
+    @property
+    def variant_name(self) -> str:
+        return _KEYS[(self.d3, self.extra)][1]
+
     def get_key(self) -> str:
-        if self.d3 is False and self.extra is None:
-            return "orb-v2"
-        elif self.extra == "sm" and self.d3 is True:
-            return "orb-d3-v2-sm"
-        elif self.extra == "xs" and self.d3 is True:
-            return "orb-d3-v2-xs"
-        elif self.extra == "mptraj_only" and self.d3 is False:
-            return "orb-v2-mptraj-only"
-        elif self.extra is None and self.d3 is True:
-            return "orb-d3-v2"
-        else:
-            # This should not occur due to the validation above, but we include it for completeness
-            raise ValueError(
-                f"Invalid combination of d3 and extra: d3={self.d3}, extra={self.extra}"
-            )
+        return _KEYS[(self.d3, self.extra)][0]

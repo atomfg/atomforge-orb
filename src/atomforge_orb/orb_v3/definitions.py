@@ -70,4 +70,7 @@ def orb_v3_variant_info(spec) -> VariantInfo:
         training_data=training_data,
         level_of_theory=level_of_theory,
         checkpoint=checkpoint_url(spec.get_key()),
+        # Only the OMol25 models take total charge and spin multiplicity.
+        reads_charge=spec.training_data == "omol",
+        reads_spin=spec.training_data == "omol",
     )

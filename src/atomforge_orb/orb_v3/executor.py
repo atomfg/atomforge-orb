@@ -48,14 +48,10 @@ class OrbExecutor(ModelExecutor[OrbV3]):
         atoms = Atoms(**structure.to_ase_dict())
 
         if self._spin_charge:
-            atoms.info["spin"] = (
-                structure.spin_multiplicity
-                if structure.spin_multiplicity is not None
-                else 1
-            )
-            atoms.info["charge"] = (
-                structure.charge if structure.charge is not None else 0
-            )
+            # The runtime fills in a neutral singlet when the structure gives
+            # neither.
+            atoms.info["spin"] = structure.spin_multiplicity
+            atoms.info["charge"] = structure.charge
 
         graph = self.atoms_adapter.from_ase_atoms(atoms)
         return graph

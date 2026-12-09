@@ -2,7 +2,6 @@
 names. Runs on the host, without torch, and covers CUDA, which CI cannot run."""
 
 import pytest
-
 from atomforge_core.resources.resource_models import ResolvedResources
 
 from atomforge_orb.orb_v3.definitions import OrbV3ResourceCapabilities

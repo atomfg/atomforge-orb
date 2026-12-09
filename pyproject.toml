@@ -1,15 +1,21 @@
 [project]
 name = "atomforge-orb"
 version = "0.1.0"
-description = "Add your description here"
+description = "atomforge model plugin for the Orb v2 and v3 interatomic potentials (orb-models)."
 readme = "README.md"
-authors = [
-    { name = "Mads-Peter", email = "machri@phys.au.dk" }
-]
-requires-python = ">=3.12"
+authors = [{ name = "the atomforge developers" }]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# Installed beside atomforge on the host and in the worker environment
+# (Python 3.12, environment.py): allow every Python atomforge supports.
+requires-python = ">=3.11"
 dependencies = [
     "atomforge-core>=0.2,<0.3",
 ]
+
+[project.urls]
+Documentation = "https://atomfg.github.io/atomforge/"
+Source = "https://github.com/atomfg/atomforge-orb"
 
 [dependency-groups]
 dev = [
@@ -25,6 +31,12 @@ orb_v2 = "atomforge_orb.orb_v2.manifest:orb_v2_manifest"
 [build-system]
 requires = ["uv_build>=0.11.7,<0.12.0"]
 build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Fail on deprecation warnings, so that use of a deprecated atomforge API shows up
+# while the old API still works.
+filterwarnings = ["error::DeprecationWarning"]
 
 [tool.uv.sources]
 atomfg = { path="../../atomforge", editable=true }

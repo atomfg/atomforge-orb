@@ -1,7 +1,7 @@
 import os
-from pathlib import Path
 import shutil
 import urllib.request
+from pathlib import Path
 
 from atomforge_core.model.weights import LocalWeights
 from atomforge_core.resources.resource_models import ExecutionResources
@@ -11,19 +11,18 @@ from atomforge_testing import (
     ModelPluginContract,
 )
 
-
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
 
-from atomforge_orb.orb_v2.manifest import orb_v2_manifest
 from atomforge_orb.orb_v2.environment import (
     OrbV2EnvironmentFactory,
 )
+from atomforge_orb.orb_v2.manifest import orb_v2_manifest
 from atomforge_orb.orb_v2.spec import OrbV2
-from atomforge_orb.orb_v3.manifest import orb_v3_manifest
+from atomforge_orb.orb_v3.definitions import checkpoint_url
 from atomforge_orb.orb_v3.environment import (
     OrbV3EnvironmentFactory,
 )
-from atomforge_orb.orb_v3.definitions import checkpoint_url
+from atomforge_orb.orb_v3.manifest import orb_v3_manifest
 from atomforge_orb.orb_v3.spec import OrbV3
 
 RUNTIME_RESOURCES = ExecutionResources(accelerator="cpu", precision="f32")
@@ -102,7 +101,7 @@ def test_orb_v2_tested_profile_is_bounded_to_python_312():
 
     assert env.python == "<3.13,>=3.12"
     assert "orb-models==0.7.0" in env.requirements
-    assert "torch>=2.8.0,<3.0.0" in env.requirements
+    assert "torch==2.15.0" in env.requirements
 
 
 def test_orb_v3_latest_profile_is_capped_below_python_313_and_deterministic():

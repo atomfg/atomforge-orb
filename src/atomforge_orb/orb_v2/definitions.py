@@ -1,3 +1,4 @@
+from atomforge_core.elements import symbol
 from atomforge_core.model.metadata import ModelMetadata, Reference, VariantInfo
 from atomforge_core.property import Property
 from atomforge_core.resources.resource_caps import ResourceCapabilities
@@ -37,6 +38,14 @@ OrbV2Metadata = ModelMetadata(
 )
 
 
+# Every orb model embeds atomic numbers 0-117 (an embedding of 118 classes);
+# 1-117 run, 118 raises in the embedding. A hard limit, checked by atomforge.
+ELEMENTS = frozenset(symbol(z) for z in range(1, 118))
+# orb-models handles fully periodic and fully isolated systems; it raises
+# NotImplementedError for periodicity along a subset of axes.
+PERIODICITY = frozenset({"periodic", "isolated"})
+
+
 _BUCKET = (
     "https://orbitalmaterials-public-models.s3.us-west-1.amazonaws.com/forcefields"
 )
@@ -63,4 +72,6 @@ def orb_v2_variant_info(spec) -> VariantInfo:
         else ("MPtrj", "Alexandria"),
         level_of_theory="PBE/PBE+U",
         checkpoint=_CHECKPOINTS[key],
+        elements=ELEMENTS,
+        periodicity=PERIODICITY,
     )

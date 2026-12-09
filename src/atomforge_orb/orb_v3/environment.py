@@ -4,11 +4,8 @@ from atomforge_core.env.factory import (
     environment_factory_from_callable,
 )
 
-tested_requirements = (
-    "orb-models==0.7.0",
-    "torch>=2.8.0,<3.0.0",
-    "ase>=3.25.0,<4",
-)
+# The versions tests/orb_values.json was recorded with.
+tested_requirements = ("orb-models==0.7.0", "torch==2.15.0", "ase==3.29.0")
 latest_requirements = ("orb-models>=0.7.0", "torch>=2.8.0", "ase>=3.25.0")
 environment_profiles = {
     "tested": EnvironmentSpec(

@@ -8,12 +8,12 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "atomforge_core",
+    "atomforge-core>=0.2,<0.3",
 ]
 
 [dependency-groups]
 dev = [
-    "atomforge-testing[runtime,regression]",
+    "atomforge-testing[runtime,regression]>=0.2,<0.3",
     "pytest>=9.0.3",
 ]
 
@@ -27,6 +27,6 @@ requires = ["uv_build>=0.11.7,<0.12.0"]
 build-backend = "uv_build"
 
 [tool.uv.sources]
-atomforge = { path="../../atomforge", editable=true }
+atomfg = { path="../../atomforge", editable=true }
 atomforge_core = { path="../../atomforge/packages/atomforge-core", editable=true }
 atomforge_testing = { path="../../atomforge/packages/atomforge-testing", editable=true }

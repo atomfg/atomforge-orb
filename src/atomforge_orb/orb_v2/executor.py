@@ -3,12 +3,13 @@ from atomforge_core.model.result import ModelResult
 from atomforge_core.property import Property
 from atomforge_core.resources.resource_models import ResolvedResources
 from atomforge_core.structure import StructureData
+from atomforge_core.structure_support import UnsupportedStructureError
 
 from atomforge_orb.orb_v2.spec import OrbV2
 from atomforge_orb.resource_resolution import (
-    _torch_state,
     _get_device,
     _get_precision,
+    _torch_state,
 )
 
 
@@ -78,7 +79,11 @@ class OrbExecutor(ModelExecutor[OrbV2]):
     def compute(
         self, structure: StructureData, properties: frozenset[Property]
     ) -> ModelResult:
-
+        if Property.STRESS in properties and not all(structure.pbc):
+            # orb-models returns a zero stress for an isolated structure.
+            raise UnsupportedStructureError(
+                "stress needs a structure periodic in all three directions"
+            )
         with _torch_state(self._dtype, self._matmul_precision):
             graph = self._convert_to_graph(structure)
             # predict() adds the per-element reference energies to the
@@ -94,27 +99,3 @@ class OrbExecutor(ModelExecutor[OrbV2]):
             forces=forces,
             stress=stress,
         )
-
-
-if __name__ == "__main__":
-    from atomforge_core.property import Property
-    from atomforge_core.resources.resource_models import ResolvedResources
-    from rich import print
-
-    structure = StructureData(
-        positions=[[0, 0, 0], [0, 0, 1]],
-        numbers=[1, 1],
-        cell=[[10, 0, 0], [0, 10, 0], [0, 0, 10]],
-        pbc=[True, True, True],
-    )
-
-    resolved_resources = ResolvedResources(accelerator="cpu", precision="f32")
-
-    spec = OrbV2()
-    executor = OrbExecutor(spec, resolved_resources)
-
-    result = executor.compute(
-        structure,
-        properties=frozenset([Property.ENERGY, Property.FORCES, Property.STRESS]),
-    )
-    print(result)

@@ -1,10 +1,9 @@
 from typing import Annotated, Literal
 from warnings import warn
 
-from pydantic import Field, model_validator
-
 from atomforge_core.model.spec import ModelSpec, Setting, Variant
 from atomforge_core.model.weights import LocalWeights
+from pydantic import Field, model_validator
 
 from atomforge_orb.orb_v3.definitions import model_kind
 

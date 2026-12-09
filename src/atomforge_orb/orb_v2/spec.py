@@ -1,8 +1,7 @@
 from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
-
 from atomforge_core.model.spec import ModelSpec, Setting, Variant
+from pydantic import Field, model_validator
 
 from atomforge_orb.orb_v2.definitions import model_kind
 
